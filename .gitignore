@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+venv/
+
+# Buildozer
+.buildozer/
+bin/
+
+# Android
+*.apk
+*.aab
+
+# IDE
+.vscode/
+.idea/
+
+# macOS/Linux
+.DS_Store

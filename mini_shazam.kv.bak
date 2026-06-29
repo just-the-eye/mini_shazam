@@ -1,0 +1,97 @@
+#:kivy 2.0
+
+<MiniShazamLayout>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(12)
+        spacing: dp(8)
+
+        canvas.before:
+            Color:
+                rgba: 0.9, 0.9, 0.95, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        Label:
+            text: 'Mini Shazam Offline'
+            font_size: '26sp'
+            bold: True
+            color: 0.8, 0.05, 0.2, 1
+            size_hint_y: 0.1
+
+        BoxLayout:
+            size_hint_y: 0.08
+            spacing: dp(5)
+            TextInput:
+                id: folder_path
+                hint_text: 'Path to music folder'
+                multiline: False
+                background_color: 1, 1, 1, 1
+                foreground_color: 0, 0, 0, 1
+                cursor_color: 0.8, 0.05, 0.2, 1
+                padding: dp(8), dp(8)
+            Button:
+                text: 'Browse'
+                size_hint_x: 0.25
+                background_color: 0.3, 0.4, 0.7, 1
+                color: 1, 1, 1, 1
+                on_release: root.select_folder_dialog()
+
+        Button:
+            id: build_btn
+            text: 'Build Fingerprint Database'
+            size_hint_y: 0.09
+            background_color: 0.3, 0.4, 0.7, 1
+            color: 1, 1, 1, 1
+            on_release: root.build_database()
+
+        ProgressBar:
+            value: root.progress_value
+            size_hint_y: 0.04
+
+        Button:
+            id: record_btn
+            text: 'Record and Identify Song'
+            size_hint_y: 0.09
+            background_color: 0.8, 0.05, 0.2, 1
+            color: 1, 1, 1, 1
+            on_release: root.record_and_identify()
+
+        Label:
+            id: result_label
+            text: root.result_text
+            size_hint_y: 0.08
+            color: 0, 0, 0, 1
+            font_size: '14sp'
+            text_size: self.width, None
+            halign: 'center'
+            valign: 'middle'
+
+        Button:
+            id: play_btn
+            text: 'Play Matched Song'
+            size_hint_y: 0.08
+            background_color: 0.5, 0.2, 0.7, 1
+            color: 1, 1, 1, 1
+            disabled: True
+            on_release: root.play_matched_song()
+
+        Label:
+            text: 'Log'
+            size_hint_y: 0.04
+            color: 0.8, 0.05, 0.2, 1
+            font_size: '12sp'
+            bold: True
+
+        ScrollView:
+            id: log_scroll
+            Label:
+                id: log_output
+                text: 'Ready.'
+                size_hint_y: None
+                height: self.texture_size[1]
+                color: 0.2, 0.2, 0.2, 1
+                font_size: '11sp'
+                text_size: self.width, None
+                padding: dp(4), dp(4)

@@ -1,0 +1,5 @@
+kivy>=2.0.0
+flask>=3.0.0
+numpy>=1.21.0
+sounddevice>=0.4.0
+audioread>=3.0.0

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Shazam Offline</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Mini Shazam Offline</h1>
+    <p class="subtitle">Local music identification — no cloud, no internet</p>
+  </header>
+
+  <main>
+    <section class="card folder-section">
+      <h2>Music Folder</h2>
+      <div class="folder-row">
+        <input type="text" id="folderInput" placeholder="Path to music folder..." />
+        <button id="browseBtn" class="btn btn-secondary">Browse</button>
+      </div>
+      <div id="browserPanel" class="browser-panel hidden">
+        <div class="browser-header">
+          <span id="browserPath"></span>
+          <button id="browserUp" class="btn btn-small">..</button>
+        </div>
+        <ul id="browserList"></ul>
+      </div>
+    </section>
+
+    <section class="card actions-section">
+      <button id="scanBtn" class="btn btn-primary">Build Fingerprint Database</button>
+      <button id="recordBtn" class="btn btn-record">Record &amp; Identify Song</button>
+      <button id="humBtn" class="btn btn-hum">Hum / Sing to Search</button>
+    </section>
+
+    <section class="card progress-section">
+      <div id="statusMessage" class="status-message">Ready</div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <section class="card result-section">
+      <div id="resultArea" class="result-area">
+        <span id="resultText" class="result-text">No song identified yet</span>
+        <button id="playBtn" class="btn btn-play" disabled>Play Matched Song</button>
+      </div>
+    </section>
+
+    <section class="card log-section">
+      <h2>Log</h2>
+      <div id="logOutput" class="log-output">Ready.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const folderInput = document.getElementById('folderInput');
+const browseBtn = document.getElementById('browseBtn');
+const browserPanel = document.getElementById('browserPanel');
+const browserPath = document.getElementById('browserPath');
+const browserUp = document.getElementById('browserUp');
+const browserList = document.getElementById('browserList');
+const scanBtn = document.getElementById('scanBtn');
+const recordBtn = document.getElementById('recordBtn');
+const humBtn = document.getElementById('humBtn');
+const playBtn = document.getElementById('playBtn');
+const statusMessage = document.getElementById('statusMessage');
+const progressFill = document.getElementById('progressFill');
+const resultText = document.getElementById('resultText');
+const logOutput = document.getElementById('logOutput');
+
+let pollInterval = null;
+
+function log(msg) {
+  const ts = new Date().toLocaleTimeString();
+  if (logOutput.textContent === 'Ready.') {
+    logOutput.textContent = `[${ts}] ${msg}`;
+  } else {
+    logOutput.textContent += `\n[${ts}] ${msg}`;
+  }
+  logOutput.scrollTop = logOutput.scrollHeight;
+}
+
+function setProgress(pct, msg) {
+  progressFill.style.width = `${Math.min(pct, 100)}%`;
+  statusMessage.textContent = msg || '';
+}
+
+function pollStatus() {
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    try {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      setProgress(data.progress, data.message);
+      if (data.phase === 'idle' || data.phase === 'match' || data.phase === 'error') {
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+        }
+        scanBtn.disabled = false;
+        recordBtn.disabled = false;
+        humBtn.disabled = false;
+      }
+      if (data.phase === 'match') {
+        resultText.textContent = data.message;
+        playBtn.disabled = false;
+      }
+      if (data.phase === 'error') {
+        log(`Error: ${data.message.replace('Error: ', '')}`);
+      }
+      if (data.phase === 'idle' && data.message.includes('Database built')) {
+        log(data.message);
+      }
+    } catch(e) {}
+  }, 500);
+}
+
+scanBtn.addEventListener('click', async () => {
+  const folder = folderInput.value.trim();
+  if (!folder) {
+    log('Please enter a music folder path');
+    return;
+  }
+  scanBtn.disabled = true;
+  recordBtn.disabled = true;
+  playBtn.disabled = true;
+  resultText.textContent = 'Scanning...';
+  log(`Building fingerprint database from: ${folder}`);
+  setProgress(0, 'Starting scan...');
+  pollStatus();
+  try {
+    const res = await fetch('/api/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({folder})
+    });
+    const data = await res.json();
+    if (data.error) {
+      log(`Error: ${data.error}`);
+      scanBtn.disabled = false;
+      recordBtn.disabled = false;
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  } catch(e) {
+    log(`Error: ${e.message}`);
+    scanBtn.disabled = false;
+    recordBtn.disabled = false;
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+});
+
+recordBtn.addEventListener('click', async () => {
+  recordBtn.disabled = true;
+  scanBtn.disabled = true;
+  playBtn.disabled = true;
+  resultText.textContent = 'Recording...';
+  log('Recording 5 seconds...');
+  setProgress(0, 'Recording...');
+  pollStatus();
+  try {
+    const res = await fetch('/api/identify', {method: 'POST'});
+    const data = await res.json();
+    if (data.error) {
+      log(`Error: ${data.error}`);
+      recordBtn.disabled = false;
+      scanBtn.disabled = false;
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  } catch(e) {
+    log(`Error: ${e.message}`);
+    recordBtn.disabled = false;
+    scanBtn.disabled = false;
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+});
+
+humBtn.addEventListener('click', async () => {
+  humBtn.disabled = true;
+  recordBtn.disabled = true;
+  scanBtn.disabled = true;
+  playBtn.disabled = true;
+  resultText.textContent = 'Listening...';
+  log('Recording 5 seconds for hum/sing recognition...');
+  setProgress(0, 'Listening...');
+  pollStatus();
+  try {
+    const res = await fetch('/api/hum-identify', {method: 'POST'});
+    const data = await res.json();
+    if (data.error) {
+      log(`Error: ${data.error}`);
+      humBtn.disabled = false;
+      recordBtn.disabled = false;
+      scanBtn.disabled = false;
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  } catch(e) {
+    log(`Error: ${e.message}`);
+    humBtn.disabled = false;
+    recordBtn.disabled = false;
+    scanBtn.disabled = false;
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+});
+
+playBtn.addEventListener('click', () => {
+  window.open('/api/play', '_blank');
+});
+
+async function browseDir(path) {
+  try {
+    const res = await fetch(`/api/browse?path=${encodeURIComponent(path)}`);
+    const data = await res.json();
+    browserPath.textContent = data.current;
+    browserList.innerHTML = '';
+    for (const item of data.items) {
+      const li = document.createElement('li');
+      li.textContent = item.name;
+      li.style.cursor = 'pointer';
+      li.addEventListener('click', () => browseDir(item.path));
+      li.addEventListener('dblclick', () => {
+        folderInput.value = item.path;
+        browserPanel.classList.add('hidden');
+      });
+      browserList.appendChild(li);
+    }
+  } catch(e) {}
+}
+
+browseBtn.addEventListener('click', () => {
+  browserPanel.classList.toggle('hidden');
+  if (!browserPanel.classList.contains('hidden')) {
+    browseDir(folderInput.value.trim() || '/home');
+  }
+});
+
+browserUp.addEventListener('click', () => {
+  const current = browserPath.textContent;
+  browseDir(current.split('/').slice(0, -1).join('/') || '/');
+});
+</script>
+</body>
+</html>

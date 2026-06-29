@@ -1,0 +1,218 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+
+header h1 {
+  font-size: 28px;
+  color: #e94560;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.card {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card h2 {
+  font-size: 14px;
+  color: #e94560;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.folder-row {
+  display: flex;
+  gap: 8px;
+}
+
+.folder-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #0f3460;
+  border-radius: 6px;
+  background: #0f3460;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.folder-row input:focus {
+  border-color: #e94560;
+}
+
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: #0f3460;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: #0f3460;
+  color: #fff;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.btn-record {
+  background: #e94560;
+  color: #fff;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.btn-hum {
+  background: #1b9e4a;
+  color: #fff;
+  width: 100%;
+}
+
+.btn-play {
+  background: #533483;
+  color: #fff;
+  padding: 8px 20px;
+  font-size: 13px;
+}
+
+.btn-small {
+  background: #0f3460;
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.actions-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-section .status-message {
+  font-size: 13px;
+  color: #aaa;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #0f3460;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #e94560;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.result-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.result-text {
+  font-size: 15px;
+  color: #fff;
+  font-weight: 500;
+  flex: 1;
+}
+
+.log-section h2 {
+  margin-bottom: 6px;
+}
+
+.log-output {
+  background: #0f3460;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 12px;
+  color: #aaa;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  max-height: 200px;
+  overflow-y: auto;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.browser-panel {
+  margin-top: 10px;
+  background: #0f3460;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.browser-panel.hidden {
+  display: none;
+}
+
+.browser-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #888;
+}
+
+.browser-panel ul {
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.browser-panel li {
+  padding: 6px 8px;
+  font-size: 13px;
+  border-radius: 4px;
+}
+
+.browser-panel li:hover {
+  background: #16213e;
+}
